@@ -1,3 +1,4 @@
 tests/*.png
 node_modules/
 dist/
+desktop/out/

@@ -2,3 +2,4 @@ tests/
 package.json
 package-lock.json
 .github/
+desktop/

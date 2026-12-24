@@ -1,0 +1,28 @@
+appId: com.orbitlanes.game
+directories:
+  output: out
+files:
+  - main.js
+  - preload.js
+extraResources:
+  - from: ../dist/desktop/index.html
+    to: game/index.html
+  - from: ../src/fonts
+    to: licenses
+    filter: "*.txt"
+electronLanguages: [en, en-US]
+artifactName: orbit-lanes-${os}.${ext}
+win:
+  target: [{ target: zip, arch: x64 }]
+mac:
+  target: [{ target: zip, arch: universal }]
+  category: public.app-category.strategy-games
+  identity: "-" # signed only for local use; Steam needs a Developer ID and notarization
+linux:
+  target: [{ target: tar.gz, arch: x64 }]
+  executableName: orbit-lanes
+  category: Game
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  onlyLoadAppFromAsar: true

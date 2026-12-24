@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => { const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.click('#start');
+  await pg.goto('file://' + path.join(__dirname, '..', 'dist', 'index.html')); await pg.click('#start');
   const names = () => pg.evaluate(() => __ol.G.routes.map(r => r.stops.map(p => p.name).join('>')));
   const at = i => pg.evaluate(i => { const p = __ol.G.sel.stops[i], [x, y] = __ol.toScreen(p), c = document.getElementById('c').getBoundingClientRect(); return [c.left + x, c.top + y]; }, i);
   await pg.evaluate(() => { const o = __ol, G = o.G; G.reserve = 6; const r = o.createRoute(G.planets.slice(0, 4)); o.addShip(r); o.addShip(r); for (let i = 0; i < 20 * 40; i++) o.step(.05); });

@@ -42,7 +42,7 @@ const call = (method, body, url, ip) => new Promise(done => { const res = { code
     if (req.url.startsWith('/api/runs')) { let body = ''; req.on('data', d => body += d); req.on('end', () => handler({ method: req.method, body, url: req.url, headers: req.headers },
       { setHeader() {}, status(c) { res.statusCode = c; return this; }, json(d) { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(d)); } })); return; }
     if (req.url.startsWith('/api/')) { res.statusCode = 503; res.setHeader('content-type', 'application/json'); return res.end('{"error":"The leaderboard is not set up yet."}'); }
-    res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.join(__dirname, '..', 'index.html'))); });
+    res.setHeader('content-type', 'text/html'); res.end(fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'))); });
   await new Promise(r => server.listen(0, r)); const port = server.address().port;
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1200, height: 800 } }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));

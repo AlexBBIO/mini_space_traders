@@ -52,7 +52,7 @@ const call = (method, body, ip, url) => new Promise(done => { const res = { code
   const srv = http.createServer((req, res) => {
     if (req.url.startsWith('/api/scores')) { let raw = ''; req.on('data', d => raw += d); req.on('end', () => { const r = { setHeader() {}, code: 200, status(c) { this.code = c; return this; }, json(d) { res.writeHead(this.code, { 'content-type': 'application/json' }); res.end(JSON.stringify(d)); } };
         handler({ method: req.method, url: req.url, body: raw ? JSON.parse(raw) : undefined, headers: { 'x-forwarded-for': '2.2.2.2' } }, r); }); return; }
-    res.writeHead(200, { 'content-type': 'text/html' }); res.end(fs.readFileSync(path.join(__dirname, '..', 'index.html')));
+    res.writeHead(200, { 'content-type': 'text/html' }); res.end(fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html')));
   }).listen(0);
   const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 1200, height: 800 } }), errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(500);

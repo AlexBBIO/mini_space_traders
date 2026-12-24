@@ -4,7 +4,7 @@ const path = require('path');
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
   pg.on('pageerror', e => console.log('ERR', e.message));
-  const html = require('fs').readFileSync(path.join(__dirname, '..', 'game.html'), 'utf8');
+  const html = require('fs').readFileSync(path.join(__dirname, '..', 'dist', 'game.html'), 'utf8');
   await pg.setContent('<!doctype html><html><head><meta charset="utf-8"></head><style>[hidden]{display:none!important}</style><body style="margin:0">' + html + '</body></html>');
   await pg.click('#start');
   const out = await pg.evaluate(() => { __ol.manual = true; const o = __ol, G = o.G; let bad = [], idleMax = 0, checks = 0; G.credits = 5000;

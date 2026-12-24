@@ -1,0 +1,30 @@
+  <canvas id="c" aria-label="Galaxy map"></canvas>
+
+  <div class="top" id="hud-top">
+    <span class="mark">Orbit Lanes<small id="s-mode"></small></span>
+    <div class="stats">
+      <span class="stat"><small>Credits</small><b id="s-cr">0</b></span>
+      <span class="stat"><small>Delivered</small><b id="s-del">0</b></span>
+      <span class="stat"><small>Time</small><b id="s-time">0:00</b></span>
+    </div>
+    <div class="speed" role="group" aria-label="Game speed">
+      <button id="sp0" aria-pressed="false" title="Pause (Space)">❚❚</button>
+      <button id="sp1" aria-pressed="true">1×</button>
+      <button id="sp2" aria-pressed="false">2×</button>
+      <button id="sp3" aria-pressed="false">3×</button>
+    </div>
+  </div>
+
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button id="z-in" title="Zoom in" aria-label="Zoom in">+</button>
+    <button id="z-fit" title="Frame your network" disabled>Fit</button>
+    <button id="z-out" title="Zoom out" aria-label="Zoom out">−</button>
+  </div>
+
+  <div class="zoom audio" role="group" aria-label="Sound">
+    <button id="a-music" aria-pressed="true" title="Music on or off">♪</button>
+    <button id="a-sfx" aria-pressed="true" title="Sound effects on or off">Fx</button>
+  </div>
+
+  <div id="hint" hidden>Drag from a world to one that buys its goods</div>
+  <div id="toasts" aria-live="polite"></div>

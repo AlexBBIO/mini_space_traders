@@ -1,0 +1,18 @@
+/* The title, the pause menu and settings. */
+.bare > :not(canvas, .overlay) { visibility: hidden; } /* nothing but the galaxy behind the title */
+.overlay[inert] { visibility: hidden; } /* a menu opened from the title or the summary takes its place */
+#menu .card { max-width: 340px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.list .go { align-self: stretch; }
+.go small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
+.go:focus-visible { outline-offset: 3px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.links .link { padding: 4px 0; }
+.links .link:hover { color: var(--ink); }
+#title-note { color: var(--star); }
+.setting { display: grid; grid-template-columns: 100px minmax(0, 1fr) 30px; align-items: center; gap: 12px; min-height: 34px; font-weight: 600; }
+.setting input { width: 100%; margin: 0; accent-color: var(--ink); }
+.setting input:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 4px; }
+.setting output { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.setting button { grid-column: 2 / -1; justify-self: end; min-width: 58px; border: 1px solid var(--line); background: none; border-radius: 999px; padding: 6px 14px; font-weight: 600; }
+.setting button[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }

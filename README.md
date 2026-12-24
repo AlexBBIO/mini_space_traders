@@ -26,6 +26,16 @@ Every push to `main` redeploys. Until steps 2 and 3 are done the game works and 
 
 To check, open `/api/scores?debug=1` on the site. `configured` should be `true`. If it is not, `help` says what is missing and `relatedVariableNames` lists the storage variables the deployment can see (names only, never values). The leaderboard needs the pair ending in `REST_API_URL` and `REST_API_TOKEN` that Upstash for Redis provides; a Vercel access token, a Postgres or Blob store, or a plain `REDIS_URL` will not do.
 
+## Menus and saving
+
+Esc or the ☰ button pauses the run and opens the menu: settings (music and effects volume, fullscreen), how to play, restart, and save and quit. Every screen can be worked with the arrow keys, Enter and Esc.
+
+- There is one saved run, kept in the browser's local storage. It is written every five seconds of game time, when the menu opens and when the page is left. **Continue** on the title resumes it, paused.
+- **A save never leads back to an earlier moment.** Each save replaces the last, a collapsed run's save is deleted, and the random streams are saved too, so reloading cannot undo a mistake or deal different luck. If the run is opened in a second window, the first one lets go of it. Starting the day's galaxy again from the beginning is still allowed.
+- A daily run can be finished later. Its own board takes it until the end of the next day (UTC); after that it counts on the all-time board only.
+- The whole of `G` is saved, so new state is included if it is plain data in `G` with a default in `newGame`. See the top of `src/js/save.js`.
+- On a page with `window.desktop` (the desktop app), fullscreen and a Quit button use `desktop.setFullscreen(on)`, `desktop.onFullscreen(callback)` and `desktop.quit()`.
+
 ## Leaderboard
 
 After a run collapses, the player can enter a name and post the run. On the hosted site this uses the scores API below; opened as a Claude artifact it uses the artifact's own database; opened from disk it is hidden. A board ranks runs by units delivered and shows the top ten, with the top five on the start screen.
@@ -60,7 +70,7 @@ There is a board for each day's galaxy and one for all time. A run of today's ga
 | File | What it is |
 | --- | --- |
 | `src/page.html` | The page's outline. It lists every source file, in order. |
-| `src/html/` | The markup: the map screen, the dock, the start screen and the end screen. |
+| `src/html/` | The markup: the map screen, the dock, the title, the end screen and the menus. |
 | `src/css/` | The styles. |
 | `src/js/` | The game, one file per area. The first line of each says what it covers. |
 | `build.js` | Puts `src/` together into one page. |
@@ -104,6 +114,7 @@ npm test
 | `tests/shape.js` | Measures how clustered the network is as it grows (1 = a round blob, 3 or more = a line). |
 | `tests/stops.js` | Takes worlds off a route with a right-click and with the route panel's buttons. |
 | `tests/daily.js` | Plays today's galaxy at different frame rates, unplayed and played, and checks the map, goods, growth and events are identical; another day and a random galaxy must differ. |
+| `tests/saving.js` | Saves a busy run and checks the loaded copy plays on identically, that a save cannot be used to go back, and that the menus work by keyboard. |
 | `tests/runs.js` | Checks the run-log API against a stand-in store, including that runs dropped from the list are deleted, then plays a run that saves to it (with a record over 64 KB) and copies its record. |
 
 The bot is a floor for difficulty, not a measure of how the game feels.

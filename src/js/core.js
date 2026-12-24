@@ -15,7 +15,7 @@ const NEW_T = 30, out = p => p.level * UNIT, unitsOf = (p, g) => Math.max(1, Mat
    player does and whatever the frame rate: RM lays out the map (worlds, names, goods), RP decides who buys what as worlds join and grow, RE picks
    the events, and RS is the small jitter in when orders and units appear, which is the only one that may differ between two players. */
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
-const stream = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const stream = s => { const next = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; next.at = () => s; next.to = v => { s = v; }; return next; }; // at and to: where the stream has got to, for saving a run
 let RM = Math.random, RP = Math.random, RE = Math.random, RS = Math.random;
 const rnd = (a, b, r = Math.random) => a + r() * (b - a);
 const pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];

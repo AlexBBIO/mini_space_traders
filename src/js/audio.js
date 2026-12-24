@@ -1,6 +1,6 @@
 /* ---------- sound: everything is synthesised in the browser, so there are no audio files ---------- */
-const A = { ctx: null, music: true, sfx: true, last: {}, step: 0, nextT: 0, mel: 3 }, BPM = 72, mtof = m => 440 * 2 ** ((m - 69) / 12);
-try { A.music = localStorage.getItem('ol-music') !== '0'; A.sfx = localStorage.getItem('ol-sfx') !== '0'; } catch (e) {}
+const A = { ctx: null, music: 1, sfx: 1, last: {}, step: 0, nextT: 0, mel: 3 }, BPM = 72, mtof = m => 440 * 2 ** ((m - 69) / 12);
+try { for (const k of ['music', 'sfx']) { const v = localStorage.getItem('ol-' + k); if (v !== null && v >= 0 && v <= 1) A[k] = +v; } } catch (e) {} // volumes from 0 (off) to 1. They were once just on or off, saved as 1 or 0
 const CHORDS = [[41, 57, 60, 64, 67], [40, 55, 59, 62, 66], [38, 53, 57, 60, 64], [36, 52, 55, 59, 62]], SCALE_M = [67, 69, 72, 74, 76, 79, 81, 84]; // Fmaj9, Em9, Dm9, Cmaj9 (bass note first); C pentatonic for the melody
 function audioStart() {
   if (A.ctx) { A.ctx.resume(); return; }
@@ -19,9 +19,8 @@ function audioStart() {
   audioPrefs(); A.nextT = c.currentTime + .2; setInterval(schedule, 90);
 }
 function audioPrefs() {
-  for (const [id, on] of [['a-music', A.music], ['a-sfx', A.sfx]]) $(id).setAttribute('aria-pressed', on);
-  if (A.ctx) { const t = A.ctx.currentTime; A.musicBus.gain.setTargetAtTime(A.music ? .6 : 0, t, .4); A.sfxBus.gain.setTargetAtTime(A.sfx ? .55 : 0, t, .03); }
-  try { localStorage.setItem('ol-music', A.music ? '1' : '0'); localStorage.setItem('ol-sfx', A.sfx ? '1' : '0'); } catch (e) {}
+  if (A.ctx) { const t = A.ctx.currentTime; A.musicBus.gain.setTargetAtTime(.6 * A.music ** 2, t, .1); A.sfxBus.gain.setTargetAtTime(.55 * A.sfx ** 2, t, .03); }
+  try { localStorage.setItem('ol-music', A.music); localStorage.setItem('ol-sfx', A.sfx); } catch (e) {}
 }
 function note(m, t, o) { // one enveloped oscillator
   const c = A.ctx, osc = c.createOscillator(), v = c.createGain(), a = o.a || .008; osc.type = o.type || 'sine'; osc.frequency.value = mtof(m); if (o.det) osc.detune.value = o.det; if (o.wob) A.wobG.connect(osc.detune);
@@ -62,8 +61,6 @@ function sfx(name, arg) { // short, soft interface sounds; skipped while a test 
   else if (name === 'event') [74, 69, 74].forEach((m, i) => n(m, i * .15, .5, .1));
   else if (name === 'over') [67, 64, 60, 55, 48].forEach((m, i) => n(m, i * .3, 1.6, .13, 'triangle'));
 }
-$('a-music').addEventListener('click', () => { A.music = !A.music; audioStart(); audioPrefs(); });
-$('a-sfx').addEventListener('click', () => { A.sfx = !A.sfx; audioStart(); audioPrefs(); });
 document.addEventListener('visibilitychange', () => { if (A.ctx) { if (document.hidden) A.ctx.suspend(); else A.ctx.resume().catch(() => {}); } });
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => {}); }, true); // any input wakes paused audio
 audioPrefs();

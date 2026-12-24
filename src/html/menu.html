@@ -1,0 +1,28 @@
+  <div class="overlay" id="menu" hidden>
+    <div class="card" id="view-pause" hidden>
+      <h1>Paused</h1>
+      <div class="list">
+        <button class="go" id="m-resume">Resume</button>
+        <button class="go alt" id="m-settings">Settings</button>
+        <button class="go alt" id="m-help">How to play</button>
+        <button class="go alt" id="m-restart">Restart</button>
+        <button class="go alt" id="m-quit">Save and quit</button>
+      </div>
+    </div>
+    <div class="card" id="view-settings" hidden>
+      <h1>Settings</h1>
+      <div class="setting"><label for="set-music">Music</label><input type="range" id="set-music" min="0" max="100" step="10"><output id="set-music-v" for="set-music"></output></div>
+      <div class="setting"><label for="set-sfx">Sound effects</label><input type="range" id="set-sfx" min="0" max="100" step="10"><output id="set-sfx-v" for="set-sfx"></output></div>
+      <div class="setting" id="row-full"><span id="full-label">Fullscreen</span><button id="set-full" role="switch" aria-checked="false" aria-labelledby="full-label">Off</button></div>
+      <button class="go alt" id="settings-back">Back</button>
+    </div>
+    <div class="card" id="view-help" hidden>
+      <h1 id="help-title">How to play</h1>
+      <button class="go alt" id="help-back">Back</button>
+    </div>
+    <div class="card" id="view-confirm" hidden>
+      <h1 id="confirm-title"></h1>
+      <p id="confirm-text"></p>
+      <div class="gos"><button class="go" id="confirm-yes"></button><button class="go alt" id="confirm-no" data-first>Cancel</button></div>
+    </div>
+  </div>

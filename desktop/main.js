@@ -22,7 +22,8 @@ function saveState() {
 
 function open() {
   const s = loadState();
-  win = new BrowserWindow({ ...s.bounds, minWidth: 800, minHeight: 600, fullscreen: s.fullscreen, show: false, backgroundColor: '#0E1620', title: 'Orbit Lanes',
+  // On a Mac, passing fullscreen: false would turn fullscreen off for good, so it is only passed when true.
+  win = new BrowserWindow({ ...s.bounds, minWidth: 800, minHeight: 600, ...(s.fullscreen && { fullscreen: true }), show: false, backgroundColor: '#0E1620', title: 'Orbit Lanes',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, devTools: !app.isPackaged, spellcheck: false } });
   if (s.maximized && !s.fullscreen) win.maximize();
   win.once('ready-to-show', () => win.show());

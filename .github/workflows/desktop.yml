@@ -32,6 +32,8 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
       - run: npm run package
+        env:
+          CSC_FOR_PULL_REQUEST: true # the Mac app gets its local-use signature here too; no certificate is involved
       - name: Play the packaged app
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm test
       - uses: actions/upload-artifact@v7

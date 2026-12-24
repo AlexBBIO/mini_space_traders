@@ -70,15 +70,35 @@ There is a board for each day's galaxy and one for all time. A run of today's ga
 | `api/runs.js` | The run-log endpoint. |
 | `tests/` | The simulation tests and the Playwright scripts. `tests/all.js` runs them all. |
 | `package.json` | Names Playwright for the tests and gives `npm test`. The game itself needs nothing installed, and Vercel never sees this file. |
+| `src/fonts/` | The fonts for the desktop build, with their licences. The website loads the same ones from Google. |
+| `desktop/` | The desktop app (see below). It has its own `package.json`. |
 | `.github/workflows/test.yml` | Runs `npm test` on pull requests and on pushes to `main`. |
+| `.github/workflows/desktop.yml` | Builds the desktop app for Windows, Mac and Linux, and plays each one, at the same times. |
 
 ### Working on the source
 
 - `npm run build` writes `dist/index.html`, and `dist/game.html`, which is the same page without the outer `<html>` wrapper (the form the Claude artifact publisher takes).
-- `npm run build:desktop` writes `dist/desktop/index.html`, for a desktop app. It leaves out `src/js/test-hook.js`, so `window.__ol` does not exist there.
+- `npm run build:desktop` writes `dist/desktop/index.html`, for a desktop app. It leaves out `src/js/test-hook.js`, so `window.__ol` does not exist there, and puts the fonts from `src/fonts/` in the page.
 - The scripts share one scope and are joined in the order `src/page.html` lists them, so there are no imports. A file can call a function from any other. Code that runs as the page loads can only use a `const` or `let` from a file above it.
 - To add a file, list it in `src/page.html`. The build fails if a file is not listed, has a syntax error, or defines a function that another file already defines.
 - Prices, pay and buying are in `economy.js`; the shop's buttons are in `shop.js`.
+
+## Desktop app
+
+An [Electron](https://www.electronjs.org) window around the page. It works offline and makes no network requests, so the online leaderboard is hidden.
+
+```bash
+cd desktop
+npm install
+npm start          # play it
+npm run package    # build for this computer, into desktop/out/
+npm test           # play the packaged build and check it
+```
+
+- Ready-made builds are on each run of the **Desktop** workflow in the repository's Actions tab, kept for 30 days. They are not signed, so Windows and macOS warn before opening them. Steam needs the Mac build signed and notarized with an Apple Developer account.
+- F11 or Alt+Enter toggles fullscreen. The window's size, place and fullscreen state are remembered.
+- The page can use `window.desktop`: `setFullscreen(on)`, `onFullscreen(callback)` and `quit()`. It does not exist on the website.
+- Saves are in the page's `localStorage`, tied to the address `app://orbit-lanes` and the app's name. Changing either loses players' saves.
 
 ## Tests
 

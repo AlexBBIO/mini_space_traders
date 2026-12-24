@@ -4,6 +4,7 @@
   "description": "A small browser game about running freight in a slowly turning galaxy.",
   "scripts": {
     "build": "node build.js",
+    "build:desktop": "node build.js --desktop",
     "test": "node tests/all.js"
   },
   "devDependencies": {

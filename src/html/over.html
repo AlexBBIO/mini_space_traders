@@ -1,0 +1,21 @@
+  <div class="overlay" id="over" hidden>
+    <div class="card">
+      <h1 id="o-title">Trade collapsed</h1>
+      <p id="o-text"></p>
+      <div class="result">
+        <span class="stat"><small>Survived</small><b id="o-time"></b></span>
+        <span class="stat"><small>Delivered</small><b id="o-del"></b></span>
+        <span class="stat"><small>Earned</small><b id="o-earn"></b></span>
+      </div>
+      <div class="lb" id="lb-over" hidden>
+        <form id="lb-form"><label for="lb-name" id="lb-label">Add this run to the leaderboard</label>
+          <div class="lb-row"><input id="lb-name" maxlength="16" placeholder="Your name" autocomplete="nickname"><button id="lb-post" type="submit">Post</button></div>
+          <span id="lb-msg" aria-live="polite"></span></form>
+        <span class="best" id="lb-note" hidden></span>
+        <ol></ol>
+      </div>
+      <div class="gos"><button class="go" id="again">New run</button><button class="go alt" id="again-other">Random galaxy</button></div>
+      <span class="best" id="o-best"></span>
+      <span class="best"><button class="link" id="copy-log" type="button">Copy run log</button> <span id="copy-msg" aria-live="polite"></span></span>
+    </div>
+  </div>

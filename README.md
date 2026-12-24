@@ -4,21 +4,21 @@ A small browser game about running freight in one corner of a slowly turning gal
 
 There are two ways to play. **Today's galaxy** is the same for everyone on a given day (it changes at midnight UTC) and has its own leaderboard. **Random galaxy** deals a new one every run.
 
-Everything is one HTML file with no dependencies beyond a Google Fonts stylesheet. Graphics are drawn on a canvas and all sound is synthesised in the browser.
+The built game is one HTML file with no dependencies beyond a Google Fonts stylesheet. Graphics are drawn on a canvas and all sound is synthesised in the browser.
 
 ## Play
 
-Open `index.html` in a browser, or serve the folder:
+Build the page, then open `dist/index.html` in a browser. This needs [Node](https://nodejs.org) but no `npm install`.
 
 ```bash
-npx serve .
+npm run build
 ```
 
 ## Put it online with Vercel
 
-The repository deploys as it is: `index.html` is a static page and `api/scores.js` is a serverless function. There is no build step.
+`vercel.json` tells Vercel to run `node build.js` and serve `dist/`. The files in `api/` are serverless functions.
 
-1. At [vercel.com/new](https://vercel.com/new), import this repository. Leave the framework preset on "Other" and the build settings empty, then deploy.
+1. At [vercel.com/new](https://vercel.com/new), import this repository. Leave the build settings as they are, then deploy.
 2. For the leaderboard, open the project's **Storage** tab, create an **Upstash for Redis** database (the free plan is enough) and connect it to the project, with the **Production** environment ticked.
 3. Redeploy (**Deployments**, the newest one's menu, **Redeploy**). The database's variables only reach deployments made after it was connected, so this step is not optional.
 
@@ -59,20 +59,26 @@ There is a board for each day's galaxy and one for all time. A run of today's ga
 
 | File | What it is |
 | --- | --- |
-| `game.html` | The source: title, styles, markup and script, without the outer `<html>` wrapper. |
-| `index.html` | The playable page, built from `game.html`. |
-| `build.js` | Rebuilds `index.html` after editing `game.html`. |
+| `src/page.html` | The page's outline. It lists every source file, in order. |
+| `src/html/` | The markup: the map screen, the dock, the start screen and the end screen. |
+| `src/css/` | The styles. |
+| `src/js/` | The game, one file per area. The first line of each says what it covers. |
+| `build.js` | Puts `src/` together into one page. |
+| `dist/` | The built pages. Not committed. |
+| `vercel.json` | The build settings for Vercel. |
 | `api/scores.js` | The leaderboard endpoint, run by Vercel as a serverless function. |
 | `api/runs.js` | The run-log endpoint. |
 | `tests/` | The simulation tests and the Playwright scripts. `tests/all.js` runs them all. |
 | `package.json` | Names Playwright for the tests and gives `npm test`. The game itself needs nothing installed, and Vercel never sees this file. |
 | `.github/workflows/test.yml` | Runs `npm test` on pull requests and on pushes to `main`. |
 
-After changing `game.html`:
+### Working on the source
 
-```bash
-node build.js
-```
+- `npm run build` writes `dist/index.html`, and `dist/game.html`, which is the same page without the outer `<html>` wrapper (the form the Claude artifact publisher takes).
+- `npm run build:desktop` writes `dist/desktop/index.html`, for a desktop app. It leaves out `src/js/test-hook.js`, so `window.__ol` does not exist there.
+- The scripts share one scope and are joined in the order `src/page.html` lists them, so there are no imports. A file can call a function from any other. Code that runs as the page loads can only use a `const` or `let` from a file above it.
+- To add a file, list it in `src/page.html`. The build fails if a file is not listed, has a syntax error, or defines a function that another file already defines.
+- Prices, pay and buying are in `economy.js`; the shop's buttons are in `shop.js`.
 
 ## Tests
 
@@ -82,10 +88,11 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` checks that `index.html` is built from the current `game.html`, then runs the simulation tests (`node --test tests/route-analytics.js`, which need no browser) and each browser script below. The scripts use [Playwright](https://playwright.dev) and can also be run one at a time with `node`. They drive the game through `window.__ol`, which exists only on a page opened from disk or served locally, never on the hosted site.
+`npm test` builds the page, then runs the simulation tests (`node --test tests/route-analytics.js`, which need no browser) and each browser script below. The scripts use [Playwright](https://playwright.dev) and can also be run one at a time with `node`, after `npm run build`. They drive the game through `window.__ol`, which exists only on a page opened from disk or served locally, never on the hosted site.
 
 | Script | What it checks |
 | --- | --- |
+| `tests/build.js` | Makes the desktop build and checks that it plays and has no test hook. |
 | `tests/bot.js` | A crude bot plays several fast-forwarded runs and reports how long it survives. Also tests a relay through two depots. |
 | `tests/stress.js` | Random routes, removals and depots for 15 minutes, checking the order bookkeeping stays consistent. |
 | `tests/balance.js` | Runs the unit ledger unplayed and checks its rules: two units spare, never more than one short, newcomers arrive buying, nothing is taken away. |

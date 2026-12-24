@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1200, height: 800 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.join(__dirname, '..', 'index.html'));
+  await pg.goto('file://' + path.join(__dirname, '..', 'dist', 'index.html'));
   const play = (mode, dt, routes, fakeDay) => pg.evaluate(([mode, dt, routes, fakeDay]) => {
     const o = __ol, real = Date.prototype.toISOString; if (fakeDay) Date.prototype.toISOString = function () { return fakeDay + 'T12:00:00.000Z'; };
     o.begin(mode); Date.prototype.toISOString = real; o.manual = true; const G = o.G, log = [], seen = new Set(); let ev = '';

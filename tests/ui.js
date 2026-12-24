@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  const html = require('fs').readFileSync(path.join(__dirname, '..', 'game.html'), 'utf8');
+  const html = require('fs').readFileSync(path.join(__dirname, '..', 'dist', 'game.html'), 'utf8');
   await pg.setContent('<!doctype html><html><head><meta charset="utf-8"></head><style>[hidden]{display:none!important}</style><body style="margin:0">' + html + '</body></html>');
   await pg.click('#start'); await pg.click('#sp0');
   const pts = await pg.evaluate(() => { const o = __ol, G = o.G, a = G.planets[0], b = G.planets.find(q => q.wants.includes(a.good)); return [o.toScreen(a), o.toScreen(b)]; });

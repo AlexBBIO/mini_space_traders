@@ -4,7 +4,7 @@ const path = require('path');
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const pg = await b.newPage({ viewport: { width: 1200, height: 800 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  const html = require('fs').readFileSync(path.join(__dirname, '..', 'game.html'), 'utf8');
+  const html = require('fs').readFileSync(path.join(__dirname, '..', 'dist', 'game.html'), 'utf8');
   await pg.setContent('<!doctype html><html><head><meta charset="utf-8"></head><style>[hidden]{display:none!important}</style><body style="margin:0">' + html + '</body></html>');
   await pg.click('#start');
   // draw a route so deliveries, and their sounds, happen in real time at 3x

@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1200, height: 800 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.click('#start');
+  await pg.goto('file://' + path.join(__dirname, '..', 'dist', 'index.html')); await pg.click('#start');
   const rows = [];
   for (let run = 0; run < 12; run++) rows.push(await pg.evaluate(() => {
     __ol.begin('random'); // a different galaxy each run

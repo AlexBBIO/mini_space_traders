@@ -19,7 +19,10 @@ const path = require('path');
         if (Math.random() < .5 && G.routes.length) { const r = rndPick(G.routes); o.removeStop(r, rndPick(r.stops)); }
         if (Math.random() < .5 && G.routes.length) { const r = rndPick(G.routes); o.insertStop(r, Math.floor(Math.random() * (r.stops.length - 1)), rndPick(G.planets)); }
         if (Math.random() < .2 && G.routes.length) o.removeShip(rndPick(G.routes));
-        if (Math.random() < .2) { G.credits += 500; o.buildDepot(rndPick(G.planets)); }
+        if (Math.random() < .2) { G.kit.depot++; o.buildDepot(rndPick(G.planets)); }
+        if (Math.random() < .15) o.takeDepot(rndPick(G.planets));
+        if (Math.random() < .2) { G.kit.gate++; o.openGate(rndPick(G.planets), rndPick(G.planets)); }
+        if (Math.random() < .1) o.takeGate(0);
       }
       checks++;
       if (sec % 60 === 59) { const row = []; for (const g of [0, 1, 2, 3, 4]) { const sellers = G.planets.filter(p => p.good === g); if (!sellers.length) continue;

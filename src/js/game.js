@@ -2,7 +2,7 @@
 let last = performance.now(), manual = false;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (started && !G.over && !manual) { for (let i = 0; i < speed; i++) step(dt); logTick(dt); }
+  if (started && !G.over && !manual) { for (let i = 0; i < speed && !G.offer; i++) step(dt); logTick(dt); }
   aimCamera(false); render(); syncHud(); requestAnimationFrame(frame);
 }
 let mode = 'daily', overTimer = 0; // daily: today's galaxy, the same for everyone. random: a fresh one each run

@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process'), path = require('path');
 const root = path.join(__dirname, '..'), failed = [];
 const built = spawnSync(process.execPath, ['build.js'], { cwd: root, encoding: 'utf8' });
 if (built.status !== 0) { console.log('FAIL build.js\n' + built.stderr); process.exit(1); }
-const scripts = ['build', 'balance', 'stress', 'depot', 'stops', 'shape', 'daily', 'logging', 'leaderboard', 'runs', 'ui', 'bot', 'audio'].map(n => ['tests/' + n + '.js']);
+const scripts = ['build', 'balance', 'stress', 'depot', 'stops', 'shape', 'daily', 'upgrades', 'logging', 'leaderboard', 'runs', 'ui', 'bot', 'audio'].map(n => ['tests/' + n + '.js']);
 for (const args of [['--test', 'tests/route-analytics.js'], ...scripts]) {
   const name = args[args.length - 1], t = Date.now(), r = spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: 600000, maxBuffer: 64 << 20 });
   const text = (r.stdout || '') + (r.stderr || '');

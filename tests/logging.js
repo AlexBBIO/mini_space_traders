@@ -10,7 +10,7 @@ const path = require('path');
   await pg.click('#start');
   const pts = await pg.evaluate(() => { const o = __ol, G = o.G, a = G.planets[0], b = G.planets.find(q => q.wants.includes(a.good)) || G.planets[1]; return [o.toScreen(a), o.toScreen(b)]; });
   await pg.mouse.move(...pts[0]); await pg.mouse.down(); await pg.mouse.move(...pts[1], { steps: 6 }); await pg.mouse.up();
-  await pg.click('#buy-ship'); await pg.click('#sp3');
+  await pg.click('#buy-ship'); await pg.click('#sp3'); await pg.evaluate(() => setInterval(() => document.querySelector('#pick:not([hidden]) button')?.click(), 300)); // take whatever upgrade is offered, since the clock waits for it
   // let the run play in real time until it collapses (one route cannot hold four worlds for long)
   for (let i = 0; i < 80; i++) { await pg.waitForTimeout(2000); if (await pg.evaluate(() => !!__ol.G.over)) break; }
   await pg.waitForTimeout(500);

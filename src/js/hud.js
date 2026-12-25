@@ -5,9 +5,9 @@ const GSVG = ['<path d="M6 1 L11 10 H1 Z"/>', '<circle cx="6" cy="6" r="4.6"/>',
   .map((d, g) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="var(--g${g})" aria-hidden="true">${d}</svg>`);
 function syncHud() {
   $('s-cr').textContent = '◈' + G.credits; $('s-del').textContent = G.delivered; $('s-time').textContent = fmtT(G.t);
-  syncShop();
-  const hint = $('hint'); hint.hidden = !started || !!G.over || !(placing || !G.routes.length);
-  hint.textContent = placing ? 'Click or tap a world to build the depot there. Esc cancels.' : 'Drag from a world to one that buys its goods';
+  syncShop(); syncPick();
+  const hint = $('hint'); hint.hidden = !started || !!G.over || !!G.offer || !(placing || !G.routes.length);
+  hint.textContent = placing ? placingHint() : 'Drag from a world to one that buys its goods';
   $('z-fit').disabled = !cam.manual;
   const hp = hover, it = !hp && hoverD ? `<b>${hoverD.name}</b> · dormant world${hoverD === G.next ? ' · next to join, selling ' + gn(hoverD.good) : ''}` : hp ? `<b>${hp.name}</b> · makes up to ${perMin(supplyRate(hp))} ${gn(hp.good)} a minute · ${hp.wants.length ? 'wants ' + hp.wants.map(g => perMin(demandRate(hp, g)) + ' ' + gn(g)).join(', ') + ' a minute' : 'buys nothing yet'} · in trouble at ${crit(hp)} open orders${hp.depot ? ` · depot holds ${hp.items.length} of ${DEPOT_CAP}` : ''}${G.sel && G.sel.stops.length > 2 && G.sel.stops.includes(hp) ? ` · right-click to take it off route ${G.sel.n}` : ''}` : '';
   if (it !== infoSig) { infoSig = it; $('info').innerHTML = it; }

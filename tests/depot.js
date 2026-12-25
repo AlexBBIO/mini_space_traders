@@ -9,7 +9,7 @@ const path = require('path');
   await pg.click('#start');
   const out = [];
   for (const hubBuys of [true, false]) out.push(await pg.evaluate(hubBuys => {
-    document.getElementById('start').click(); __ol.manual = true; const o = __ol, G = o.G; G.credits = 5000; G.nextPlanetT = 1e9; G.nextRushT = 1e9;
+    document.getElementById('start').click(); __ol.manual = true; const o = __ol, G = o.G; G.kit.depot = 1; G.nextPlanetT = 1e9; G.nextRushT = 1e9;
     const [A, W, C, X] = G.planets, g = A.good;
     for (const q of G.planets) { for (const k of q.wants.slice()) { delete q.rate[k]; delete q.accD[k]; } q.wants = []; q.orders = {}; q.res = {}; }
     const want = (q, rate) => { q.wants = [g]; q.rate[g] = rate; q.accD[g] = 0; };

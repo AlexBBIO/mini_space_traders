@@ -46,12 +46,12 @@ const call = (method, body, url, ip) => new Promise(done => { const res = { code
   await new Promise(r => server.listen(0, r)); const port = server.address().port;
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1200, height: 800 } }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto(`http://localhost:${port}/`); await pg.click('#start'); await pg.click('#sp3');
+  await pg.goto(`http://localhost:${port}/`); await pg.click('#start'); await pg.click('#sp3'); await pg.evaluate(() => setInterval(() => document.querySelector('#pick:not([hidden]) button')?.click(), 300)); // take whatever upgrade is offered, since the clock waits for it
   await pg.evaluate(() => { const G = __ol.G; __ol.createRoute([G.planets[0], G.planets[1]]); G.planets[3].name = 'Long' + 'x'.repeat(15000); }); // a long name stands in for a long run: the record outgrows the 64 KB a keepalive request may carry
   await pg.waitForSelector('#over:not([hidden])', { timeout: 240000 }); await pg.waitForTimeout(800);
   const list = (await call('GET')).body.runs.filter(r => !/^rspam|^rabc|^rmany/.test(r.id)), full = list[0] && (await call('GET', null, '/api/runs?latest=1')).body.run;
   ok('the played run was saved by the page', list.length === 1 && list[0].ended === true && !!list[0].collapsedAt);
-  ok('it records each good\'s supply, demand and missing links', !!full && full.version === 31 && /^daily \d{4}-\d\d-\d\d$/.test(full.galaxy) && full.timeline.length > 1 && full.timeline[0].goods.length >= 4 && 'buyersWithNoRouteToASeller' in full.timeline[0].goods[0]);
+  ok('it records each good\'s supply, demand and missing links', !!full && full.version === 32 && /^daily \d{4}-\d\d-\d\d$/.test(full.galaxy) && full.timeline.length > 1 && full.timeline[0].goods.length >= 4 && 'buyersWithNoRouteToASeller' in full.timeline[0].goods[0]);
   await pg.click('#copy-log'); await pg.waitForTimeout(200);
   const clip = await pg.evaluate(() => navigator.clipboard.readText()), msg = await pg.textContent('#copy-msg');
   ok('a record over 64 KB is still saved', !!full && full.ended === true && JSON.stringify(full).length > 66000);

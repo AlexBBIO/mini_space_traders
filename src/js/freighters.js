@@ -7,12 +7,12 @@ function bend(a, b, side) { // control point of the lane between two worlds, bow
 }
 const laneLen = (a, b, c) => (Math.hypot(b.x - a.x, b.y - a.y) + Math.hypot(c.cx - a.x, c.cy - a.y) + Math.hypot(b.x - c.cx, b.y - c.cy)) / 2;
 const HANDLING_TIME = .13, ARRIVAL_DELAY = .25;
-function flightSeconds(len) { return 2 * Math.sqrt((len - 2 * Math.min(.45 * len, DOCK_R)) / G.accel); }
+function flightSeconds(len, a, b) { return gateAt(a, b) >= 0 ? WORMHOLE_TIME : 2 * Math.sqrt((len - 2 * Math.min(.45 * len, DOCK_R)) / G.accel); }
 function stepShip(s, dt) {
   if (s.state === 'dock') { if (s.trail.length) s.trail.shift(); s.x = s.at.x + s.ox; s.y = s.at.y + s.oy; s.dockT -= dt; if (s.dockT <= 0) dockAction(s); return; }
   const a = s.from || s.route.stops[s.prev], b = s.route.stops[s.idx], c = bend(a, b, s.side), len = laneLen(a, b, c) || 1;
   const e = Math.min(.45, DOCK_R / len); // it flies from just off one world to just off the next
-  s.tau = Math.min(1, s.tau + dt / flightSeconds(len)); // a constant burn: speed up to the midpoint, then brake, so trip time grows with the square root of distance
+  s.tau = Math.min(1, s.tau + dt / flightSeconds(len, a, b)); // a constant burn: speed up to the midpoint, then brake, so trip time grows with the square root of distance
   const kk = s.tau < .5 ? 2 * s.tau * s.tau : 1 - 2 * (1 - s.tau) ** 2, t = e + (1 - 2 * e) * kk, u = 1 - t;
   s.x = u * u * a.x + 2 * u * t * c.cx + t * t * b.x; s.y = u * u * a.y + 2 * u * t * c.cy + t * t * b.y;
   s.trT += dt; if (s.trT >= .09) { s.trT = 0; s.trail.push([s.x, s.y]); if (s.trail.length > 16) s.trail.shift(); } // where it has just been, for the wake drawn behind it
@@ -31,9 +31,8 @@ const isSource = (r, q) => takes(r, q.good, q) // a stop worth waiting at: its o
 function buffered(d, g) { let n = d.items.filter(v => v === g).length; for (const o of G.ships) for (const c of o.cargo) if (c.relay && c.to === d && c.g === g) n++; return n; }
 function jobs(r, q) { // what a freighter on route r could usefully load at world q, as [good, destination, isRelay, fromDepot]
   const out = [], others = r.stops.filter(z => z !== q);
-  // a unit goes to a depot when orders beyond it, on other routes, outnumber what that depot already holds or has coming. A depot also keeps a couple
-  // of units ahead of demand for each good it passes on, which is what makes a relay quick enough to be worth building
-  const relay = (z, g) => z.depot && z.items.length < DEPOT_CAP && onward(z, g, r) && buffered(z, g) < onwardOpen(z, g, r) + AHEAD;
+  // a unit goes to a depot when buyers beyond it, on other routes, need more than that depot already holds or has coming
+  const relay = (z, g) => z.depot && z.items.length < DEPOT_CAP && onward(z, g, r) && relayRoom(z, g, r) > 0;
   if (q.stock > 0) { const g = q.good; for (const z of others) { if (open(z, g) > 0) out.push([g, z, false, false]); else if (relay(z, g)) out.push([g, z, true, false]); } }
   if (q.depot) for (const g of new Set(q.items)) for (const z of others) { if (open(z, g) > 0) out.push([g, z, false, true]); else if (relay(z, g)) out.push([g, z, true, true]); }
   return out;
@@ -77,7 +76,7 @@ function freightSnapshot(ship) {
       const j = stops.indexOf(dest), source = i * GOODS.length + g, order = j * GOODS.length + g;
       if (fromDepot && p.good === g && p.stock) continue; // ship locally produced stock first
       stock[source] = (p.good === g ? p.stock : 0) + p.items.filter(item => item === g).length;
-      demand[order] = relay ? Math.max(0, onwardOpen(dest, g, r) + AHEAD - buffered(dest, g)) : open(dest, g);
+      demand[order] = relay ? Math.max(0, relayRoom(dest, g, r)) : open(dest, g);
       offers.push({ from: i, to: j, g, relay, source, order });
     }
   }
@@ -103,7 +102,7 @@ function freightSnapshot(ship) {
   }
   const travel = stops.slice(1).map((p, i) => {
     const len = laneLen(stops[i], p, bend(stops[i], p));
-    return flightSeconds(len) + ARRIVAL_DELAY; // first dock action after arrival
+    return flightSeconds(len, stops[i], p) + ARRIVAL_DELAY; // first dock action after arrival
   });
   return { stock, demand, depotRoom, offers, travel };
 }

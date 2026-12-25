@@ -39,7 +39,7 @@ function render() {
     if (nx) { ctx.fillStyle = C.g[d.good]; glyph(d.good, x, y, 3 * k); ctx.setLineDash([3, 4]); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, (13 + Math.sin(G.t * 3) * 1.5) * k, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
     if (nx || d === hoverD) { ctx.font = '600 10px Figtree, system-ui, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(nx ? d.name + ' · next to join' : d.name, x, y + 20 * k + 4); } }
   // lanes
-  laneOffsets(); ctx.lineCap = 'round';
+  drawGates(); laneOffsets(); ctx.lineCap = 'round';
   const selectedRoute = pull2 ? pull2.r : G.sel;
   for (const pass of [0, 1]) for (const r of G.routes) { const sel = r === selectedRoute; if (sel !== !!pass) continue;
     ctx.globalAlpha = sel || !selectedRoute ? 1 : .38; ctx.strokeStyle = sel ? C.ink : C.lane; ctx.lineWidth = (sel ? 3.5 : 2) * Math.max(.7, U); ctx.beginPath();
@@ -50,8 +50,8 @@ function render() {
   }
   if (pull2 && pull2.moved && G.routes.includes(pull2.r) && pull2.k < pull2.r.stops.length - 1) { const a = pull2.r.stops[pull2.k], b = pull2.r.stops[pull2.k + 1], ok = pullOk(hover), mx = ok ? sx(hover.x) : mouse.x, my = ok ? sy(hover.y) : mouse.y;
     ctx.strokeStyle = pull2.r.stops.length >= MAX_STOPS ? C.danger : C.ink; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(sx(a.x), sy(a.y)); ctx.lineTo(mx, my); ctx.lineTo(sx(b.x), sy(b.y)); ctx.stroke(); ctx.setLineDash([]); }
-  if (drag) { const bad = !drag.ext && G.licences <= 0;
-    ctx.strokeStyle = bad ? C.danger : C.ink; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.beginPath();
+  if (drag) { const bad = drag.gate ? !G.kit.gate : !drag.ext && G.licences <= 0;
+    ctx.strokeStyle = bad ? C.danger : drag.gate ? C.gate : C.ink; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.beginPath();
     drag.stops.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](sx(p.x), sy(p.y))); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); ctx.setLineDash([]); }
   // freighters (drawn under the worlds, so a docked freighter tucks in behind its world)
   const rows = G.cap > 8 ? 3 : 2, cols = Math.ceil(G.cap / rows), L = cols * 5.4 + 3, hh = rows * 2.9 + .2;

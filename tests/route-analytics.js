@@ -302,7 +302,7 @@ for (const [scenario, farBacklog, nearBacklog, deliverFar] of [
 
 test('a world buys stock already dropped in its depot when it develops local demand', () => {
   const o = galaxy(), [a,hub,b] = fixedStops(o), g = a.good;
-  o.G.credits = 1000;
+  o.G.kit.depot = 1;
   o.buildDepot(hub);
   want(b, g, 0); b.orders[g] = 1; a.stock = 2;
   const feed = o.createRoute([a,hub]), onward = o.createRoute([hub,b]);
@@ -352,11 +352,11 @@ test('a local depot fills even a booked order and its inbound unit replenishes t
 test('the distress premium ends with the delivery that clears the threshold', () => {
   const o = galaxy(), [a,hub] = fixedStops(o), g = a.good;
   hub.depot = true; hub.items.push(g,g);
-  want(hub,g,0); hub.orders[g] = 6;
+  want(hub,g,0); hub.orders[g] = 8; // the limit for a small world with a depot
   o.G.rush = {p:hub,g,until:100};
   o.step(.05);
-  assert.equal(o.G.earned, 40); // (4 + 6) × 2 + 2, then (4 + 5) × 2
-  assert.equal(hub.orders[g], 4);
+  assert.equal(o.G.earned, 48); // (4 + 8) × 2 + 2, then (4 + 7) × 2
+  assert.equal(hub.orders[g], 6);
 });
 
 test('two ships at different suppliers can forecast the same buyer but only one books the order', () => {

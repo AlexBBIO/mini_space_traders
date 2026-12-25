@@ -1,7 +1,7 @@
 // Keyboard, mouse and touch.
 let delArm = null; // the route a first press of Delete has marked for removal
 addEventListener('keydown', e => {
-  if (!started || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' && e.code === 'Space') return;
+  if (!started || G.offer || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' && e.code === 'Space') return;
   if (e.code === 'Space') { e.preventDefault(); setSpeed(speed ? 0 : lastSpeed); }
   else if (['1', '2', '3'].includes(e.key)) setSpeed(+e.key);
   else if (G.sel && (e.key === '+' || e.key === '=')) addShip(G.sel);
@@ -28,6 +28,7 @@ const ptrs = new Map(); let pan = null, pinch = null, lastPtr = '', pull2 = null
 const pullOk = p => pull2 && p && G.routes.includes(pull2.r) && !pull2.r.stops.includes(p) && pull2.r.stops.length < MAX_STOPS;
 function addDragStop(p) {
   if (!drag || !p || drag.stops.includes(p) || drag.ext?.stops.includes(p)) return;
+  if (drag.gate) { drag.stops = [drag.stops[0], p]; return; } // a wormhole links the first world and the latest one
   const max = drag.ext ? MAX_STOPS - drag.ext.stops.length + 1 : MAX_STOPS;
   if (drag.stops.length < max) drag.stops.push(p);
 }
@@ -35,7 +36,7 @@ const gap = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.
 cv.addEventListener('pointerdown', e => {
   lastPtr = e.pointerType; if (!started || G.over || e.button === 2) return; pos(e); ptrs.set(e.pointerId, { x: mouse.x, y: mouse.y });
   if (ptrs.size === 2) { drag = null; pan = null; pull2 = null; pinch = gap(); return; }
-  if (placing) { const q = planetAt(mouse.x, mouse.y); if (q) buildDepot(q); return; }
+  if (placing) { placeAt(mouse.x, mouse.y); if (drag) cv.setPointerCapture(e.pointerId); return; }
   const p = planetAt(mouse.x, mouse.y);
   if (p) { cv.setPointerCapture(e.pointerId); const r = G.sel; let ext = null, atStart = false;
     if (r && r.stops.length < MAX_STOPS) { if (r.stops[r.stops.length - 1] === p) ext = r; else if (r.stops[0] === p) { ext = r; atStart = true; } }
@@ -55,7 +56,7 @@ cv.addEventListener('pointermove', e => {
   addDragStop(hover);
 });
 function drop() { if (!drag) return; const d = drag; drag = null;
-  if (d.stops.length < 2) return; if (d.ext) extendRoute(d.ext, d.stops.slice(1), d.atStart); else createRoute(d.stops); }
+  if (d.stops.length < 2) return; if (d.gate) placeGate(...d.stops); else if (d.ext) extendRoute(d.ext, d.stops.slice(1), d.atStart); else createRoute(d.stops); }
 function pointerEnd(e, cancel) {
   ptrs.delete(e.pointerId);
   if (pinch) { if (ptrs.size < 2) pinch = null; return; }

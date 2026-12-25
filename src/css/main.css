@@ -1,7 +1,7 @@
 /* Layout: one full-screen star chart (canvas) with a thin stat strip on top and a trader's dock along the bottom. */
 :root { /* one theme: it is space, so it is dark */
   --bg: #0E1620; --panel: rgba(22, 32, 45, .9); --ink: #E4ECF3; --muted: #8799AA; --line: #263544; --lane: #52677A;
-  --star: #F7C456; --danger: #FF6A5C;
+  --star: #F7C456; --danger: #FF6A5C; --gate: #5FE6D0;
   --g0: #F0934A; --g1: #55A8EC; --g2: #77C261; --g3: #A884E8; --g4: #E56DBB; color-scheme: dark;
   --display: "Unbounded", "Trebuchet MS", system-ui, sans-serif;
   --ui: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -56,6 +56,8 @@ button.toast:hover { border-color: var(--ink); }
 .buy b { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
 .buy[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .buy[aria-pressed="true"] b { color: inherit; }
+.buy.ready { border-color: var(--gate); }
+.buy.ready:not([aria-pressed="true"]) b { color: var(--gate); }
 .buy:disabled { opacity: .45; cursor: default; }
 .buy:not(:disabled):hover { border-color: var(--ink); }
 .chip { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px 3px 3px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -125,7 +127,7 @@ button.toast:hover { border-color: var(--ink); }
 .dock-content > * { flex: none; min-width: 0; }
 /* A world readout floats above the bottom dock so wrapping text cannot reframe the chart. */
 .dock #info { position: absolute; bottom: 100%; inset-inline: 0; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); box-sizing: border-box; margin-inline: auto; padding: 3px 8px; border-radius: 6px; background: var(--panel); font-size: 12px; pointer-events: none; }
-.dock .shop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; width: 100%; gap: 4px; }
+.dock .shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; width: 100%; gap: 4px; }
 .shop .pool { grid-column: 1 / -1; text-align: center; font-size: 12px; padding: 0; }
 .shop .buy { display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 2px; min-width: 0; padding: 4px 2px; line-height: 1.15; font-size: 12px; }
 @media (max-width: 899px) {

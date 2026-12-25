@@ -3,7 +3,7 @@ function newGame(day) { // day: 'YYYY-MM-DD' deals that day's galaxy; nothing de
   const seed = day ? 'day:' + day : 'r' + Math.random().toString(36).slice(2, 10);
   [RM, RP, RE, RS] = ['map', 'plan', 'event', 'noise'].map(k => stream(hash(seed + '/' + k)));
   G = { seed, day: day || null, sec: 0, overAt: 0, t: 0, credits: 60, delivered: 0, earned: 0, planets: [], dormant: [], dust: [], next: null, routes: [], ships: [], reserve: 4, cooling: [], licences: 3,
-    bought: { ship: 0, lic: 0, hold: 0, eng: 0, depot: 0 }, cap: 6, accel: 12, nextPlanetT: 60, rush: null, crunch: null, nextRushT: 75,
+    bought: { ship: 0, lic: 0 }, week: 0, offer: null, took: { hold: 0, eng: 0, depot: 0, gate: 0 }, kit: { depot: 0, gate: 0 }, gates: [], cap: 6, accel: 12, nextPlanetT: 60, rush: null, crunch: null, nextRushT: 75,
     over: null, sel: null, nextId: 1, floats: [], active: 0, warned: new Set(), pool: [0, 0, 0, 0, 0], nextGood: null, nextGrowT: Infinity, diagT: 0, diag: GOODS.map(() => ({ dry: 0, flatOut: 0, overAsked: 0, crunch: 0, unlinked: 0, sellerElsewhere: 0, held: 0 })) };
   makeGalaxy();
   for (const p of G.planets) { p.accS = 1; p.wants.forEach((g, i) => p.accD[g] = i ? rnd(.4, .9, RP) : rnd(.9, .99, RP)); } // no slow start: every world has a unit ready and places its first order within a few seconds

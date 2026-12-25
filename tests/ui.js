@@ -49,7 +49,7 @@ const assert = require('node:assert/strict');
     await pg.waitForSelector('#routes .panel');
     assert.equal(await pg.evaluate(() => __ol.G.sel.stops.length), 2);
     // With a route's panel open the shop must still be in view, so a freighter can be bought for that route without scrolling.
-    for (const id of ['#buy-ship', '#buy-eng']) {
+    for (const id of ['#buy-ship', '#place-gate']) {
       const box = await pg.locator(id).boundingBox(), clip = await pg.locator('.dock-content').boundingBox();
       assert.ok(box.y >= clip.y - .5 && box.y + box.height <= Math.min(clip.y + clip.height, width === 320 ? 568 : 844) + .5, 'the shop is out of view while a route is selected');
     }

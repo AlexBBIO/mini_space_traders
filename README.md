@@ -47,7 +47,9 @@ There is a board for each day's galaxy and one for all time. A run of today's ga
 - **Production is just in time.** A world only releases a unit when an order it can reach by its own routes is waiting, so stock builds up only where deliveries fall behind. A world with nothing it can reach still keeps up to three units on show while orders for its good wait somewhere, so an untapped seller is visible.
 - **Select a route to check its balance.** Each good shows estimated sustainable supply at its buyers, their current demand, and units this line moved during the last 60 game seconds (deliveries and depot handoffs). Shared suppliers, depot chains, surges and crunches feed into the estimate. The fleet reading uses recent trips, idle time and freight waiting for pickup to flag a likely spare ship or the need for another.
 - **Freighters** compare expected credits per game minute in either direction, including possible return trips. They plan around cargo already aboard, open orders, and stock waiting at later stops. A load due at the next stop frees its slot there. A longer haul can leave room for several shorter deliveries. Only loading a real unit reserves an order.
-- **Depots** let one route leave goods for another route to carry on. A world also fills its own orders straight from its depot. If a freighter already booked the order, its cargo can replenish the depot. The buyer pays once.
+- **Every two minutes you pick an upgrade.** The clock stops until you take one of two. Bigger holds carry two more units and let worlds save up output for busy spells; faster engines shorten every trip; a depot and a wormhole go on the map and can be moved later. Offers come from the galaxy's seed and the week alone, so everyone in a day's galaxy is offered the same. Credits buy only freighters and route licences.
+- **A wormhole** links two worlds: any freighter flying straight between them takes two seconds.
+- **Depots** let one route leave goods for another route to carry on. Freighters use one only for buyers that no staffed route links to a seller with stock, so a depot never slows a network that is already well linked. A world with a depot can also carry two more orders before it is in trouble. A world also fills its own orders straight from its depot. If a freighter already booked the order, its cargo can replenish the depot. The buyer pays once.
 - **Prices and events.** A unit pays four credits plus the number of outstanding orders for its good. A demand surge doubles that price. A world in trouble (see below) adds two credits per delivery while the backlog lasts. Supply crunches temporarily reduce production.
 - **The galaxy** exists in full from the start. Most worlds are dormant; the one nearest your network wakes next. It rotates very slowly, the inner parts a little faster.
 - **Freighters redeploy slowly.** A freighter recalled to the reserve, or freed by closing its route, needs six seconds before it can fly again, so recalling and reassigning one is no shortcut across a route. Freighters that were never recalled go out first.
@@ -78,7 +80,7 @@ There is a board for each day's galaxy and one for all time. A run of today's ga
 - `npm run build:desktop` writes `dist/desktop/index.html`, for a desktop app. It leaves out `src/js/test-hook.js`, so `window.__ol` does not exist there.
 - The scripts share one scope and are joined in the order `src/page.html` lists them, so there are no imports. A file can call a function from any other. Code that runs as the page loads can only use a `const` or `let` from a file above it.
 - To add a file, list it in `src/page.html`. The build fails if a file is not listed, has a syntax error, or defines a function that another file already defines.
-- Prices, pay and buying are in `economy.js`; the shop's buttons are in `shop.js`.
+- Prices, pay and buying are in `economy.js`; the shop's buttons are in `shop.js`. The upgrade pick's rules are in `upgrades.js`, and its panel, buttons and wormhole drawing in `upgrade-view.js`.
 
 ## Tests
 
@@ -98,6 +100,7 @@ npm test
 | `tests/balance.js` | Runs the unit ledger unplayed and checks its rules: two units spare, never more than one short, newcomers arrive buying, nothing is taken away. |
 | `tests/ui.js` | Real mouse input: drawing a route, zooming, panning. On phone sizes: the map holds still when a route panel opens, and the shop stays in view. Delete closes a route only on a second press. |
 | `tests/audio.js` | Plays in real time with sound on and checks for errors. |
+| `tests/upgrades.js` | The upgrade pick: the same offers for everyone in a day's galaxy, the clock waiting for an answer, what each upgrade does, and placing and moving depots and wormholes. |
 | `tests/logging.js` | Plays a run to collapse and inspects the saved run record. |
 | `tests/depot.js` | A depot world as a hub: one route in, another out to a buyer the first route never visits. |
 | `tests/leaderboard.js` | Checks the scores API rules against a stand-in store, including the daily boards, then posts scores through the game's own form. |
@@ -107,6 +110,8 @@ npm test
 | `tests/runs.js` | Checks the run-log API against a stand-in store, including that runs dropped from the list are deleted, then plays a run that saves to it (with a record over 64 KB) and copies its record. |
 
 The bot is a floor for difficulty, not a measure of how the game feels.
+
+After changing an upgrade, run `node tests/upgrade-balance.js` (after `npm run build`; it takes a few minutes and is not part of `npm test`). The bot plays the same galaxies with each upgrade and with none, and every upgrade should come out clearly ahead.
 
 ## Run logging
 

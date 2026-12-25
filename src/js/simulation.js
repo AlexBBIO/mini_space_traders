@@ -16,6 +16,7 @@ function diagTick(gap, dt) {
 function plan(s) { // the run's timetable: worlds joining and growing, and events. It is worked through once a second, on whole seconds only, so a day's galaxy unfolds the same at any frame rate
   if (s >= G.nextPlanetT && G.planets.length < MAXP && G.dormant.length) { awaken(); G.nextPlanetT = s + 70 + G.planets.length * 2; G.nextGrowT = G.planets.length < MAXP && G.dormant.length ? G.nextPlanetT - 35 : s + 75; } // a world grows midway between arrivals
   if (s >= G.nextGrowT) { grow(); G.nextGrowT = G.planets.length < MAXP && G.dormant.length ? Infinity : s + 75; }
+  if (s % WEEK === 0) G.offer = offerFor(G.seed, ++G.week); // the frame loop holds the clock until it is answered
   if (G.rush && s >= G.rush.until) G.rush = null;
   if (G.crunch && s >= G.crunch.until) G.crunch = null;
   if (!G.rush && !G.crunch && s >= G.nextRushT) { // events knock a balanced network off balance for a while
@@ -40,7 +41,7 @@ function step(dt) {
   for (const d of G.planets) if (d.depot) { d.purgeT -= dt; // keep stock that this world or an onward route can use
     if (d.purgeT <= 0) { d.purgeT = 4; const i = d.items.findIndex(g => !d.wants.includes(g) && !onward(d, g, null)); if (i >= 0) d.items.splice(i, 1); } }
   const tempo = tempoNow(), gap = [0, 0, 0, 0, 0]; // tempo: units per second for a mid-size world, rising all run. gap: per good, orders that have no unit made for them yet
-  for (const p of G.planets) { p.rc = reach(p); gap[p.good] -= Math.min(p.stock, p.rc); for (const g of p.items) gap[g]--; for (const g of p.wants) gap[g] += ordersOf(p, g); } // stock no route can deliver does not count against the orders
+  for (const p of G.planets) { p.rc = reach(p); gap[p.good] -= Math.min(p.stock, p.rc); for (const g of new Set(p.items)) gap[g] -= Math.min(p.items.filter(v => v === g).length, onwardOpen(p, g, null)); for (const g of p.wants) gap[g] += ordersOf(p, g); } // stock no route can deliver, and depot goods nobody beyond needs, do not count against the orders
   for (const o of G.ships) for (const c of o.cargo) gap[c.g]--;
   for (const p of G.planets) for (const g of p.wants) { // demand leads: each good a world buys ticks up at its fixed rate, faster during a surge
     p.accD[g] += demandRate(p, g) * tempo * dt;
@@ -48,7 +49,7 @@ function step(dt) {
   for (const p of G.planets) if (p.depot && p.items.length) collectFromDepot(p);
   for (let n = G.planets.length, k0 = Math.floor(RS() * n), k = 0; k < n; k++) { // supply follows, just in time: a world readies units at its fixed rate
     const p = G.planets[(k0 + k) % n], g = p.good;
-    p.accS = Math.min(1, p.accS + supplyRate(p) * tempo * dt * (gap[g] >= 2 ? 1.6 : 1)); // temporary catch-up production is above the sustainable rate
+    p.accS = Math.min(1 + G.took.hold, p.accS + supplyRate(p) * tempo * dt * (gap[g] >= 2 ? 1.6 : 1)); // Bigger holds let a world save up more than one unit. temporary catch-up production is above the sustainable rate
     if (p.accS >= 1 && gap[g] > 0 && p.stock < SLOTS) {
       if (p.stock < p.rc) { p.stock++; gap[g]--; p.accS -= rnd(.8, 1.2, RS); }
       else if (p.stock < READY) { p.stock++; p.accS -= rnd(.8, 1.2, RS); } } } // nothing it can reach is waiting, but somewhere orders for its good are: it keeps a couple of units on show, ready for a route
